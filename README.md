@@ -27,3 +27,17 @@ The proposed deployment would use approved product specifications, Shopify order
 - The demo has no live AI, API integrations, persistent approvals or publication permissions. It does not alter any advertisements. Use only anonymised or synthetic input.
 
 `index.html` is the interface; `app.js` handles interactions; `engine.js` checks the data; `sample-evidence.json` is the fixture. See `TESTS.md` for verification scope.
+
+## Release 3.1
+
+The correction input and data checks share a single numeric rule. A saved decision cannot be recorded twice for the same case and revision in one session. The illustrative before-and-after ad copy is shown alongside the check. Decisions still require real human approval and publication outside the demo.
+
+To rerun the regression checks (Node 18+):
+
+```sh
+node --check app.js
+node --check engine.js
+node --test tests/engine.test.cjs
+```
+
+Optional browser regression suite: install Python Playwright and its Chromium browser in a development environment, then run `python3 tests/browser_test.py`. Set `CHROMIUM_PATH` if using a separately installed Chromium. The site itself requires none of these development tools.
