@@ -1,17 +1,19 @@
-# Release 4.0 — verification
+# Release 4.1 verification
 
-Local verification: 25 Node tests passed (17 original engine + 8 workflow tests) and 78 Chromium browser assertions passed. These are test/assertion counts, not code coverage or guarantees of production security.
+## Results
 
-## Regression scope
+- JavaScript syntax checks passed for app.js, engine.js and workflow.js.
+- 25 Node engine/workflow tests passed.
+- 85 Chromium browser assertions passed.
 
-- Original claim checking, duplicate decisions, version preservation, imported data schema, missing and incompatible tags, RTO separation, invalid/duplicate records and export.
-- Case-linked order/ticket/return trace, source abstention, editable complaint, ambiguous keyword abstention, human reason review and invalidation on edits.
-- Measurement unavailable before saving a decision; selected case and latest decision linked to the plan, confirmed category carried forward, case-specific marketplace/website metric selection.
-- Cohort contribution calculation and rounding, adverse growth trade-off, target-feasibility assumptions and invalid count boundaries.
-- Previous retained-ROAS illustrative comparison preserved as optional explanation.
-- Keyboard focus, skip link, labelled fields, unique element IDs, targeted contrast checks, 320/375/768/1280px no-overflow checks.
-- Safe rendering of imported HTML-like strings, test CSP blocks injected inline scripts, no runtime errors or external requests in tested flows.
+The browser regression suite checks the full investigation-to-measurement path, recommended correction shortcut, rejection of unsupported/invalid claims, prevention of duplicate decisions, case-specific measurement, preserved reviewed reasons, unknown attribution, financial calculations, optional detail panels, import/export, keyboard focus, responsive overflow at 320/375/768/1280 px, targeted contrast, safe rendering of input, and reset. No runtime errors or external requests were observed in the harness.
 
-The Chromium harness uses exact HTML/scripts in a hash-authorized local document because direct local navigation is restricted in the test environment; the deployed page uses self-hosted versioned scripts. An additional intercepted HTTPS navigation attempt was blocked by browser administrator policy before loading. Hosted release and end-to-end execution must be checked after push. This is not comprehensive WCAG certification, a penetration test or actual client validation.
+The browser harness embeds the exact scripts and uses their hashes in an adapted Content Security Policy, since direct navigation is restricted in the test environment. The deployed site uses its original self-only script policy. Hosted execution and deployment are not established by the local tests. This is not a full accessibility certification, penetration test or evidence of business impact. No real client data is used.
 
-Commands: `node --test tests/*.test.cjs` and `python3 tests/browser_test.py` (Python Playwright + Chromium).
+## Reproduce
+
+```sh
+node --check app.js && node --check engine.js && node --check workflow.js
+node --test tests/*.cjs
+python3 tests/browser_test.py
+```

@@ -1,42 +1,38 @@
-# PromiseLoop — Make the next sale worth keeping
+# PromiseLoop
 
-Breltz is a growing backpack business, but purchases do not always turn into retained revenue. The discovery call suggests some customers are buying with expectations the product cannot meet. The team cannot reliably connect those outcomes to its marketing decisions.
+Breltz is selling more bags, but keeping less of the money. PromiseLoop is a product concept for Hawky.ai that brings advertising, orders, customer complaints and returns together so the team can correct inaccurate promises and test whether the changes improve profit.
 
-PromiseLoop is a proposed Hawky.ai capability. It brings evidence from Growth, Customer Experience and Operations into one investigation, then helps the team decide what to fix and how to measure it.
+## Try the demo
 
-## Try the prototype
+[Open the hosted prototype](https://anuvindakral.github.io/promiseloop/).
 
-Open https://anuvindakral.github.io/promiseloop/ after deployment. No account or API key is needed.
+1. **Find the issue.** Start with the reported 16-inch laptop claim and the 15.6-inch official specification. Follow one fictional returned bag. Open the call evidence or review its return reason if you want more detail.
+2. **Fix the promise.** Use the recommended claim, or enter your own and check it. Save the checked proposal to see the measurement plan for that case. This does not publish an ad.
+3. **Measure impact.** Read the planned pilot and adjust the illustrative return rate. Open the optional assumptions to test changes in sales volume, costs, the overall return target and retained ROAS.
 
-1. **Find:** pick a case. Follow a made-up order, source tag, support message, return and QC result. Review the suggested complaint category (a transparent keyword rule, not live AI). Uncertain sources stay unknown.
-2. **Fix:** check the reported laptop claim or propose a review plan for subjective content. Save a demo decision. Nothing is published. Different corrections retain their own history.
-3. **Measure:** the selected case's saved decision and reviewed complaint lead to its measurement plan and a hypothetical cohort comparison. Change delivered items and returns to see why reducing returns alone may not improve contribution. Marketplace comparison is per delivered item, not per visitor. The target-feasibility calculator shows the conditions needed to approach the CEO's return target.
+Other cases and the editable data checks are available on demand. Reset demo clears the session decisions and restores the sample.
 
-The optional data checks allow editing or importing a small structured fixture. They validate versions, reconcile order lines and returns, quarantine unmatched records and preserve old ad claims. This fixture is separate from the guided customer examples.
+## Why this approach?
 
-## Why this pilot
+The discovery call points to a gap between product expectations and the experience delivered. The team lacks a consistent product review step and cannot connect many customer outcomes to acquisition. The magnitude of this problem is unknown. Start with Commuter 28L; verify known claim discrepancies, correct them, then compare accurate product information with an improved accurate experience. Keep RTO, manufacturing defects and multi-colour ordering separate. Measure mature returns, contribution per eligible website visitor, conversion and retained revenue; for marketplaces, use comparable delivered-item cohorts when visitor data is unavailable.
 
-The strongest directly reported conflict is 16-inch marketing versus 15.6-inch official support. The Commuter is also roughly 30% of website revenue. Fix the inaccurate claim after verifying assets and specifications; verify the reported old Myntra listing. Packing and colour require human review. These priorities are based on evidence and ease of action, not measured financial exposure. In parallel quantify COD/RTO, bracketing and quality issues rather than assume marketing explains all returns.
+## What the prototype demonstrates
 
-Use read-only Shopify orders, returns sheet, Freshdesk exports, Meta creative/spend and approved SKU versions. Join using validated identifiers; keep unmatched records and incomplete attribution visible. Capture better source tags prospectively. Require product review for new claims, correct known inaccuracies before experiments, and use a corrected baseline to test accurate information. Monitor mature post-delivery returns, contribution per eligible visitor, conversion, and retained ROAS; RTO separately. Evaluate contribution with finance-approved cost definitions.
+- Reported call facts and fictional linked records are distinct. Tagged acquisition is association, not causation; missing attribution stays unknown.
+- Numeric claim checks, transparent keyword-based complaint suggestions, human review, session decisions and financial calculations run in the browser. Financial scenarios are illustrative, not forecasts or observed results.
+- No live AI, commerce/ad integrations, persistent approvals or publishing permissions. Use only synthetic or anonymised inputs. The simplified unit-level data checks do not perform full refund or finance reconciliation.
+- The code preserves historical claim records. Product approval and confirmation of the actual published asset are required outside the demo.
 
-## What is and is not demonstrated
+## Run locally
 
-- Transcript figures and timestamps are reported evidence; all linked customer journeys, cohort counts, prices/cost assumptions and ad revenue scenarios are fictional. No real client data, causal estimates or business results.
-- `workflow.js` provides the case-specific trace, simple complaint suggestion, contribution and feasibility calculations. The guided case, saved decision and plan share a case identifier; the financial assumptions are not derived from actual observed orders.
-- `engine.js` provides independent structured import checks; one line per item, completed returns only. No full refund or multi-unit reconciliation.
-- A keyword suggestion may miss negation, ambiguity or context. It requires human review. A production version would evaluate AI-assisted classification against labelled tickets and keep evidence provenance. The prototype does not deploy live AI, integrations, persistent approval records or advertising actions.
-- No secrets or customer PII should be entered into this public demo. All calculations are local to the browser. No external services are required.
+Serve this folder using `python3 -m http.server 8000` and open `http://localhost:8000`. No build or API key is needed.
 
-## Run checks
+- `index.html`: interface
+- `app.js`: interactions
+- `engine.js`: structured evidence checks
+- `workflow.js`: example case data and measurement calculations
+- `sample-evidence.json`: independent synthetic import fixture
 
-Node 18+:
+## Tests
 
-```sh
-node --check engine.js
-node --check workflow.js
-node --check app.js
-node --test tests/*.test.cjs
-```
-
-Optional Python Playwright/Chromium browser suite: `python3 tests/browser_test.py` (install Playwright and Chromium in a development environment first; `CHROMIUM_PATH` can point to an existing browser). See TESTS.md for the scope and limitations.
+Run `node --test tests/*.cjs` with Node 18+. For the browser checks, install Python Playwright and Chromium, then run `python3 tests/browser_test.py`. Set `CHROMIUM_PATH` if needed. See TESTS.md for the test scope and limitations.
