@@ -18,25 +18,37 @@ with sync_playwright() as p:
     page.route('**/*',route)
     html=(ROOT/'index.html').read_text()
     hashes=[]
-    for name in ['engine.js','app.js']:
+    for name in ['engine.js','workflow.js','app.js']:
         script=(ROOT/name).read_text()
         hashes.append("'sha256-"+base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()+"'")
-        html=html.replace(f'<script src="{name}?v=3.1"></script>',f'<script>{script}</script>')
+        html=html.replace(f'<script src="{name}?v=4.0"></script>',f'<script>{script}</script>')
     html=html.replace("script-src 'self'",'script-src '+' '.join(hashes))
     page.set_content(html);L=page.locator
     check('initial case renders',L('#promise').inner_text()=='16-inch')
+    check('trace joins order ticket return and asset', 'DEMO-1048' in L('#trace').inner_text() and 'RET-301' in L('#trace').inner_text() and 'tagged association' in L('#trace').inner_text())
     page.keyboard.press('Tab');check('skip link is first keyboard target',page.evaluate('document.activeElement.className')=='skip');page.keyboard.press('Enter');check('skip link focuses main',page.evaluate('document.activeElement.id')=='main')
+    L('#confirm-reason').click();check('review confirms complaint category','Reviewed in demo: Laptop fit' in L('#reason-state').inner_text());
+    L('#complaint').fill('laptop and colour');check('ambiguous complaint abstains','Unknown / needs review' in L('#suggestion').inner_text());check('editing clears confirmation','Not reviewed yet' in L('#reason-state').inner_text());L('#complaint').fill('My laptop does not fit');L('#confirm-reason').click();
+    L('[data-step=measure]').click();check('unsaved case has no experiment',L('#measurement-empty').is_visible() and not L('#measurement').is_visible());L('[data-step=find]').click();
     L('#nextfix').focus();page.keyboard.press('Enter');check('step keyboard focus',page.evaluate('document.activeElement.id')=='fixtitle')
     L('#check').click();check('16 rejected',L('#record').is_disabled())
     for val in ['0.1','0','15.55','40.1','']:
         L('#draft').fill(val);L('#check').click();check('invalid input rejected '+repr(val),L('#record').is_disabled() and L('#draft').get_attribute('aria-invalid')=='true')
     L('#draft').fill('15.6');check('copy preview updates',L('#draft-copy').inner_text()=='Fits laptops up to 15.6 inches');L('#check').click();check('15.6 accepted',L('#record').is_enabled());L('#record').click();L('#check').click();check('duplicate save blocked',L('#record').is_disabled() and 'already saved' in L('#recordresult').inner_text())
     L('#draft').fill('15.5');check('editing invalidates prior check',L('#record').is_disabled());L('#check').click();L('#record').click();L('[data-go=measure]').click();check('different revision retained; duplicate absent',L('#history > div').count()==2)
+    check('measurement tied to latest correction','15.5-inch maximum' in L('#measure-decision').inner_text());check('measurement carries reviewed reason','Laptop fit' in L('#measure-reason').inner_text());check('cohort values correct','₹21,500.00' in L('#cohort-rows').inner_text() and '₹28,100.00' in L('#cohort-rows').inner_text());
+    L('#delivered').evaluate('(el)=>{el.value=60;el.dispatchEvent(new Event("input"))}');check('lower delivery can hurt contribution despite lower return rate','Contribution falls' in L('#cohort-result').inner_text());
+    L('.subdetails summary').first.click();check('target model default','15.05%' in L('#target-result').inner_text());L('#addressable').evaluate('(el)=>{el.value=100;el.dispatchEvent(new Event("input"))}');check('target model feasible scenario','Below the 12%' in L('#target-result').inner_text());
+    L('#roas-demo summary').click()
     for loss, expected in [(20,'4.00×'),(37,'3.15×'),(45,'2.75×')]:
         L('#loss').evaluate('(el,v)=>{el.value=v;el.dispatchEvent(new Event("input"))}',str(loss));check('ROAS '+str(loss),L('#arate').inner_text()==expected)
     L('#restart').click();
     for i in [1,2,3]:
-        L('#cases button').nth(i).click();L('#nextfix').click();check('qualitative case '+str(i),L('#qualitative').is_visible() and not L('#copy-preview').is_visible());L('#check').click();check('review plan can be saved '+str(i),L('#record').is_enabled());L('#record').click();L('#check').click();check('duplicate review blocked '+str(i),L('#record').is_disabled());L('[data-go=find]').click()
+        L('#cases button').nth(i).click();
+        if i>=2:check('unknown creative stays unknown '+str(i),'Unknown source' in L('#trace').inner_text())
+        L('#nextfix').click();check('qualitative case '+str(i),L('#qualitative').is_visible() and not L('#copy-preview').is_visible());L('#check').click();check('review plan can be saved '+str(i),L('#record').is_enabled());L('#record').click();L('#check').click();check('duplicate review blocked '+str(i),L('#record').is_disabled());L('[data-go=measure]').click();check('case-specific experiment '+str(i),L('#measure-case').inner_text().startswith(['','Commuter · Myntra','Commuter · creator','Sage Green'][i]));
+        if i==1:check('marketplace does not assume visitor access',not L('#delivery-controls').is_visible() and 'Contribution / delivered item' in L('#cohort-rows').inner_text())
+        L('[data-step=find]').click()
     L('#advanced summary').click();check('sample result', '2/4 mature' in L('#laboutput').inner_text());L('#fixlab').click();check('historical conflict preserved', 'carousel-v2: 16″ advertised / 15.6″ approved → Conflict' in L('#laboutput').inner_text() and 'carousel-v2-revised: 15.6″' in L('#laboutput').inner_text())
     L('#import').set_input_files({'name':'test.json','mimeType':'application/json','buffer':json.dumps({'products':[],'claims':[],'orders':[],'returns':[]}).encode()});L("#laboutput").get_by_text("0/0 mature",exact=False).wait_for(timeout=5000);check('JSON file import works', '0/0 mature' in L('#laboutput').inner_text());
     L('#labinput').fill('{bad');L('#runlab').click();check('invalid JSON blocked', 'Checks blocked' in L('#laboutput').inner_text());L('#restorelab').click()
@@ -44,6 +56,7 @@ with sync_playwright() as p:
     with page.expect_download() as dl:L('#exportlab').click()
     check('results export',dl.value.suggested_filename=='promiseloop-checks.json')
     L('#reset').click();check('reset clears decisions and restores case',L('#promise').inner_text()=='16-inch' and 'No demo decisions' in L('#history').text_content())
+    L('#nextfix').click();L('#draft').fill('15.6');L('#check').click();L('#record').click()
     for width in [320,375,768,1280]:
         page.set_viewport_size({'width':width,'height':900})
         for step in ['find','fix','measure']:

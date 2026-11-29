@@ -1,0 +1,10 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const {suggestReason,getTrace,traceFixture,scenario,targetRate}=require('../workflow.js');
+test('complaint suggestion handles a known reason',()=>assert.equal(suggestReason('My laptop does not fit'),'Laptop fit'));
+test('ambiguous and unknown messages abstain',()=>{for(const x of ['','laptop and colour','I changed my mind'])assert.equal(suggestReason(x),'Unknown / needs review')});
+test('trace links the correct return and ticket',()=>{const t=getTrace('laptop');assert.equal(t.ticket.line,t.order.line);assert.equal(t.returned.line,t.order.line);assert.equal(t.asset.id,t.order.source)});
+test('missing source and ticket stay unknown',()=>{const t=getTrace('capacity');assert.equal(t.asset,null);const f=structuredClone(traceFixture);f.tickets=[];assert.equal(getTrace('laptop',f).suggestion,'Unknown / needs review')});
+test('scenario uses retained contribution, return losses and acquisition exactly once',()=>{const x=scenario({delivered:100,returned:25,visitors:1000});assert.equal(x.contribution,21500);assert.equal(x.perVisitor,21.5);assert.equal(x.perDelivered,215);assert.equal(x.rate,25)});
+test('scenario rejects invalid cohort counts',()=>{for(const x of [{delivered:0,returned:0,visitors:1000},{delivered:10,returned:11,visitors:1000},{delivered:100,returned:2.5,visitors:1000},{delivered:100,returned:10,visitors:10}])assert.throws(()=>scenario(x))});
+test('growth tradeoff may reverse value despite fewer returns',()=>assert.ok(scenario({delivered:60,returned:9,visitors:1000}).perVisitor<scenario({delivered:100,returned:25,visitors:1000}).perVisitor));
+test('target feasibility boundaries and invalid assumptions',()=>{assert.ok(Math.abs(targetRate(50,60)-15.05)<1e-8);assert.equal(targetRate(0,100),21.5);assert.equal(targetRate(100,100),0);assert.throws(()=>targetRate(101,20))});
