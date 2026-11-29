@@ -1,0 +1,104 @@
+{
+  "products": [
+    {
+      "sku": "COMMUTER",
+      "version": "v2",
+      "maxLaptopInches": 15.6
+    },
+    {
+      "sku": "COMMUTER",
+      "version": "v1",
+      "maxLaptopInches": 16
+    }
+  ],
+  "claims": [
+    {
+      "id": "carousel-v2",
+      "sku": "COMMUTER",
+      "version": "v2",
+      "maxLaptopInches": 16
+    },
+    {
+      "id": "legacy-v1",
+      "sku": "COMMUTER",
+      "version": "v1",
+      "maxLaptopInches": 16
+    },
+    {
+      "id": "unknown-asset",
+      "sku": "COMMUTER",
+      "version": "v3",
+      "maxLaptopInches": 16
+    }
+  ],
+  "orders": [
+    {
+      "line": "L1",
+      "sku": "COMMUTER",
+      "version": "v2",
+      "creative": "carousel-v2",
+      "delivery": "delivered",
+      "mature": true
+    },
+    {
+      "line": "L2",
+      "sku": "COMMUTER",
+      "version": "v2",
+      "creative": "carousel-v2",
+      "delivery": "delivered",
+      "mature": true
+    },
+    {
+      "line": "L3",
+      "sku": "COMMUTER",
+      "version": "v2",
+      "creative": null,
+      "delivery": "delivered",
+      "mature": true
+    },
+    {
+      "line": "L4",
+      "sku": "COMMUTER",
+      "version": "v2",
+      "creative": "carousel-v2",
+      "delivery": "rto",
+      "mature": true
+    },
+    {
+      "line": "L5",
+      "sku": "COMMUTER",
+      "version": "v2",
+      "creative": "carousel-v2",
+      "delivery": "delivered",
+      "mature": false
+    },
+    {
+      "line": "L6",
+      "sku": "COMMUTER",
+      "version": "v1",
+      "creative": "legacy-v1",
+      "delivery": "delivered",
+      "mature": true
+    }
+  ],
+  "returns": [
+    {
+      "id": "R1",
+      "line": "L1",
+      "reason": "fit",
+      "grade": "A"
+    },
+    {
+      "id": "R2",
+      "line": "L3",
+      "reason": "unknown",
+      "grade": "A"
+    },
+    {
+      "id": "R3",
+      "line": "MISSING",
+      "reason": "colour",
+      "grade": "A"
+    }
+  ]
+}
